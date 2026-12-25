@@ -16,20 +16,26 @@ if [[ -n "$existing" ]]; then
     exit 1
 fi
 apk=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-python3 - "$apk" <<'PY'
+mode=${1:-wake}
+[[ "$mode" == wake || "$mode" == commands ]] || exit 2
+python3 - "$apk" "$mode" <<'PY'
 import sys
 from zipfile import ZipFile
 with ZipFile(sys.argv[1]) as z:
     files = {p for p in z.namelist() if p.startswith("assets/")}
     expected = {f"assets/synthetic/{i}-{j}.pcm" for i in range(3) for j in range(30)}
-    if files != expected:
-        sys.exit("Expected exactly 90 synthetic fixtures")
+    commands = {f"assets/commands/{i}-{j}.pcm" for i in range(6) for j in range(3)}
+    required = commands if sys.argv[2] == "commands" else expected
+    if not required <= files or not files <= expected | commands:
+        sys.exit("Unexpected test fixtures")
 PY
 scripts/check-wake
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -t "$apk"
 trap 'adb uninstall "$test_id"' EXIT
-if ! result=$(timeout 180 adb shell am instrument -w "$test_id/com.aaftab.orion.WakeBenchmark"); then
+args=()
+if [[ "$mode" == commands ]]; then args=(-e commands true); fi
+if ! result=$(timeout 180 adb shell am instrument -w "${args[@]}" "$test_id/com.aaftab.orion.WakeBenchmark"); then
     echo "Benchmark interrupted or timed out" >&2
     # Stopping the ADB client alone leaves the benchmark running inside the target.
     if adb shell dumpsys activity processes | grep -F "mInstr=ActiveInstrumentation" | grep -F "$test_id/com.aaftab.orion.WakeBenchmark" >/dev/null; then
@@ -39,4 +45,8 @@ if ! result=$(timeout 180 adb shell am instrument -w "$test_id/com.aaftab.orion.
 fi
 printf '%s\n' "$result"
 grep -q 'INSTRUMENTATION_CODE: -1' <<< "$result"
-grep -q 'phrase1_clean=' <<< "$result"
+if [[ "$mode" == commands ]]; then
+    grep -q 'sample5_2=' <<< "$result"
+else
+    grep -q 'phrase1_clean=' <<< "$result"
+fi

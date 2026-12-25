@@ -10,9 +10,20 @@ commands. No account, ads, analytics or conversation history.
 [Background access](#background-access) · [Privacy](docs/PRIVACY.md) ·
 [Contributing](#contributing)
 
-> **Source preview.** There is no signed public APK yet. Build a debug APK
-> for your own device. The standard build works without a wake model.
-> Experimental wake detection misses commands and should not be relied on.
+## Download Orion
+
+[**Download Orion 0.1.2 APK**](https://github.com/aftab-exr/orion-android/releases/download/v0.1.2/orion-0.1.2.apk) ·
+[Release notes and SHA-256](https://github.com/aftab-exr/orion-android/releases/tag/v0.1.2)
+
+This signed prerelease runs on Android 12 or later. Open the APK on your
+phone and follow Android’s installation prompts. If you allow installation
+from your browser or file manager, you can turn that permission off afterward.
+An existing debug install uses a different signature and cannot be upgraded
+in place. Uninstalling it removes Orion’s preferences.
+
+The standard APK uses Android’s offline speech provider. It excludes
+hands-free listening, wake detection and direct Wikipedia requests.
+Developers can build the experimental version from the source below.
 
 ## What you can do
 
@@ -77,11 +88,35 @@ installed build. Uninstalling deletes the app’s private preferences.
 | Urdu | اردو · right to left | ur-IN, ur-PK |
 | Hinglish | English | en-IN, hi-IN, en-US |
 
-Voice input needs Android's on-device recognition service and compatible
+Standard voice input needs Android's on-device recognition service and compatible
 language packs. Spoken local answers need an offline TTS voice. If either is
 missing, use text. Mixed-language recognition depends on the installed engine.
 
 ## Background access
+
+### Hands-free English commands (experimental ARM64 debug build)
+
+Use the build commands under **Test wake monitoring on ARM64** below.
+For a single command, select English and tap **Speak**. This build tries its
+own offline English decoder first. Other languages still use Android.
+
+1. In **Settings → Assistant → Choose assistant**, select Orion and return.
+2. Tap **Start hands-free**. If asked, allow microphone access and notifications,
+   then tap Start again. Wait for the listening notification and press Home.
+3. While unlocked, say “Open Calculator”, “Open YouTube” or “Open Free Fire”.
+   A unique Free Fire MAX is the fallback when Free Fire is absent.
+   Nearby voices and media can trigger actions. Misrecognition is possible.
+   Ambiguous matches need a choice. Calls always require review. Select
+   speaker in the phone app if needed.
+4. Locking pauses listening. Unlocking resumes it while the session survives.
+   Use **Stop** in the notification to end it. Start again after reboot,
+   task removal, audio interruption or Android stopping the service.
+
+Android shows its green microphone indicator while Orion listens. Use **Stop**
+to release the microphone. For brief microphone use, tap **Speak** for one command.
+
+Hands-free mode disables spoken answers during the session. Tapping **Speak**
+ends hands-free mode. Test in a quiet place before relying on the assistant.
 
 ### Keep a shortcut after restarting
 
@@ -147,7 +182,7 @@ permission. No voice recording is sent to Wikipedia.
 
 | Access | Purpose |
 |---|---|
-| Microphone | User-started voice input or optional wake monitoring |
+| Microphone | User-started voice input or optional wake and hands-free monitoring |
 | Contacts and phone | Optional name lookup and confirmed direct calling |
 | Notifications and boot completion | Restore the opt-in shortcut after unlock |
 | Internet | Confirmed Wikipedia lookups in debug builds only |

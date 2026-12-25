@@ -124,3 +124,26 @@ phrases. Record the phone, OS version, build and power-saving mode.
 
 Repeat on Android 12 and 14 or newer. Keep manual activation available while
 any release gate is open.
+
+## Separate hands-free English experiment
+
+The same debug assets also support a streaming command decoder. This mode
+uses the selected assistant, skips keyword detection and pauses while locked.
+Start it explicitly from Assistant. See [setup](../README.md#background-access).
+The wake phrase preview is independent and is unnecessary for this mode.
+
+To evaluate the decoder with synthetic audio on an authorized test phone,
+use eSpeak NG, FFmpeg and the prepared ARM64 build above. These commands
+update the debug app, install a temporary test APK and remove the test APK.
+They do not turn on the microphone or execute recognized commands.
+
+```sh
+scripts/make-command-fixtures
+./gradlew --offline -PorionWake=true :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest
+scripts/run-wake-benchmark commands
+```
+
+Compare each transcript to the fixture text. A successful instrumentation
+exit only means decoding finished. Separately test actual speech after Home,
+pause on lock, resume on unlock, notification Stop and background launch.
+Avoid private names and numbers. Never complete a call for a test.

@@ -1,5 +1,5 @@
 <resources>
-  <string name="wake_title">आवाज़ से जगाने का परीक्षण</string>
+  <string name="wake_title">अंग्रेज़ी वॉइस कंट्रोल का परीक्षण</string>
   <string name="wake_help">अंग्रेज़ी के एक से तीन शब्द चुनें। माइक्रोफ़ोन की अनुमति के बाद फिर परीक्षण दबाएँ। 12 सेकंड तक सुनेंगे। पहचान होने पर वाक्य फ़ोन पर सहेजा जाएगा।</string>
   <string name="wake_hint">जगाने का वाक्य</string>
   <string name="wake_active">चुना हुआ वाक्य · %1$s</string>
@@ -20,4 +20,9 @@
   <string name="monitor_channel">जगाने का वाक्य सुनना</string>
   <string name="monitor_preview">पहले परीक्षण करें और वाक्य सहेजें।</string>
   <string name="wake_notice">प्रयोगात्मक · sherpa-onnx और GigaSpeech Zipformer मॉडल (Apache 2.0), ONNX Runtime (MIT)</string>
+    <string name="hands_start">हैंड्स-फ़्री शुरू करें</string>
+    <string name="hands_live">अंग्रेज़ी कमांड सुन रहा है</string>
+    <string name="hands_paused">अनलॉक होने तक रुका है</string>
+    <string name="hands_role">पहले Orion को सहायक चुनें, फिर शुरू करें।</string>
+    <string name="hands_help">Orion को सहायक चुनें। शुरू करके होम दबाएँ। अनलॉक होने पर आसपास की आवाज़ से बिना वेक शब्द के ऐप खुल सकते हैं। कॉल की पुष्टि ज़रूरी है। सूचना से रोकें। रीबूट के बाद फिर शुरू करें।</string>
 </resources>

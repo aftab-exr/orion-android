@@ -9,6 +9,9 @@ enum class Language(vararg val tags: String) {
     fun installed(available: Collection<String>): String? {
         val tagsOnDevice = available.map { Locale.forLanguageTag(it.replace('_', '-')).toLanguageTag() }
         return tags.firstOrNull { it in tagsOnDevice }
+            ?: tags.firstNotNullOfOrNull { preferred ->
+                tagsOnDevice.firstOrNull { it.substringBefore('-') == preferred.substringBefore('-') }
+            }
     }
 }
 

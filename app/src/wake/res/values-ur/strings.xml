@@ -1,5 +1,5 @@
 <resources>
-  <string name="wake_title">آواز سے جگانے کی آزمائش</string>
+  <string name="wake_title">انگریزی صوتی کنٹرول کی آزمائش</string>
   <string name="wake_help">انگریزی کے ایک سے تین الفاظ چنیں۔ مائیک کی اجازت کے بعد دوبارہ آزمائیں دبائیں۔ 12 سیکنڈ تک سنیں گے۔ شناخت ہونے پر جملہ فون پر محفوظ ہو گا۔</string>
   <string name="wake_hint">جگانے کا جملہ</string>
   <string name="wake_active">منتخب جملہ · %1$s</string>
@@ -20,4 +20,9 @@
   <string name="monitor_channel">جگانے کا جملہ سننا</string>
   <string name="monitor_preview">پہلے جملہ آزمائیں اور محفوظ کریں۔</string>
   <string name="wake_notice">آزمائشی · sherpa-onnx اور GigaSpeech Zipformer ماڈل (Apache 2.0)، ONNX Runtime (MIT)</string>
+    <string name="hands_start">ہینڈز فری شروع کریں</string>
+    <string name="hands_live">انگریزی احکامات سن رہا ہے</string>
+    <string name="hands_paused">ان لاک تک توقف</string>
+    <string name="hands_role">پہلے Orion کو اسسٹنٹ منتخب کریں، پھر شروع کریں۔</string>
+    <string name="hands_help">Orion کو اسسٹنٹ منتخب کریں۔ شروع کرکے ہوم دبائیں۔ ان لاک ہونے پر آس پاس کی آواز سے بغیر مخصوص لفظ کے ایپس کھل سکتی ہیں۔ کال کی تصدیق ضروری ہے۔ اطلاع سے روکیں۔ ری بوٹ کے بعد دوبارہ شروع کریں۔</string>
 </resources>

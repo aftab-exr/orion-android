@@ -1,7 +1,10 @@
 # Orion changelog
 
-## Unreleased · targeting 0.1.2
+## 0.1.2 · public prerelease
 
+- Reuse audio buffers for repeated same-size reads in experimental listening modes.
+- Added optional offline English Speak and user-started hands-free commands to the ARM64 debug build. Lock pauses listening. Calls retain review.
+- Open YouTube and Free Fire MAX directly for known aliases. Try on-device speech even when language metadata is incomplete.
 - Added offline typed commands for local answers, app launching and settings
   handoffs. Android controls settings changes.
 - Added optional on-device voice input and spoken answers. Language packs and
@@ -36,4 +39,4 @@
 - Added an optional notification shortcut that returns after reboot and unlock.
   Microphone monitoring always requires a separate user action.
 
-No signed public APK or release tag yet.
+The standard APK excludes experimental listening modes and direct lookup.

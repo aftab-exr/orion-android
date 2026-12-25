@@ -10,7 +10,10 @@ import java.util.Random
 
 // Runs in the test APK only. No AudioRecord, network, saved preferences or UI.
 class WakeBenchmark : Instrumentation() {
+    private var commands = false
+
     override fun onCreate(arguments: Bundle?) {
+        commands = arguments?.getString("commands") == "true"
         super.onCreate(arguments)
         start()
     }
@@ -19,6 +22,18 @@ class WakeBenchmark : Instrumentation() {
         val report = Bundle()
         val started = SystemClock.elapsedRealtime()
         try {
+            if (commands) {
+                CommandDecoder(targetContext).use { decoder ->
+                    for (source in 0..5) for (sample in 0..2) {
+                        val clip = samples(source, sample, false)
+                        val results = clip.mapNotNull { decoder.accept(it) }
+                        // Only synthetic fixture text is reported. Never execute a command.
+                        report.putString("sample${source}_$sample", results.joinToString(" / ").take(100))
+                    }
+                }
+                finish(Activity.RESULT_OK, report)
+                return
+            }
             WakeEngine(targetContext).use { engine ->
                 val phrases = listOf(WakePhrase.DEFAULT, "Blue Planet")
                 for ((index, phrase) in phrases.withIndex()) {
@@ -55,11 +70,12 @@ class WakeBenchmark : Instrumentation() {
     }
 
     private fun samples(source: Int, sample: Int, noisy: Boolean): List<FloatArray> {
-        val bytes = context.assets.open("synthetic/$source-$sample.pcm").use { it.readBytes() }
+        val folder = if (commands) "commands" else "synthetic"
+        val bytes = context.assets.open("$folder/$source-$sample.pcm").use { it.readBytes() }
         val pcm = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
         val random = Random((source * 100 + sample).toLong())
         // 300 ms lead-in and at least one second of trailing silence for streaming decode.
-        return List(13 + (pcm.remaining() + 1599) / 1600) { block ->
+        return List((if (commands) 25 else 13) + (pcm.remaining() + 1599) / 1600) { block ->
             FloatArray(1600) {
                 val value = if (block >= 3 && pcm.hasRemaining()) pcm.get() / 32768f else 0f
                 val noise = if (noisy) random.nextGaussian().toFloat() * 0.01f else 0f

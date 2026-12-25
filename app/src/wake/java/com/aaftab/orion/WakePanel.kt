@@ -17,7 +17,22 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 class WakePanel(private val activity: AssistantActivity, ui: AssistantBinding) {
     companion object {
+        val localEnglish = true
+        val continuous get() = WakeService.continuous
+        fun take(context: Context) = WakeService.pending.take(
+            continuous && OrionAssistantService.active != null && WakeService.allowed(context) && WakeService.unlocked(context), android.os.SystemClock.elapsedRealtime())
+
+        suspend fun once(context: Context, ready: () -> Unit): String {
+            var text = ""
+            WakeDetector.commands(context, ready, { WakeService.unlocked(context) }) {
+                text = it
+                true
+            }
+            return text
+        }
+
         fun endMonitoring(context: Context) {
+            WakeService.clearCommands()
             WakeService.gate.cancel()
             context.stopService(Intent(context, WakeService::class.java))
             WakeService.status.value = 0
@@ -35,13 +50,19 @@ class WakePanel(private val activity: AssistantActivity, ui: AssistantBinding) {
         showSelected()
         scope.launch {
             WakeService.status.collect { message ->
-                val running = message == R.string.wake_loading || message == R.string.monitor_running
-                view.monitor.setText(if (running) R.string.monitor_stop else R.string.monitor_start)
+                val running = continuous || message == R.string.wake_loading || message == R.string.monitor_running
+                view.hands.setText(if (continuous) R.string.stop else R.string.hands_start)
+                view.hands.isEnabled = !running || continuous
+                view.monitor.isEnabled = !continuous
+                view.monitor.setText(if (running && !continuous) R.string.monitor_stop else R.string.monitor_start)
                 view.preview.isEnabled = !running
                 view.reset.isEnabled = !running
                 view.phrase.isEnabled = !running
                 if (message != 0) view.feedback.setText(message) else view.feedback.text = ""
             }
+        }
+        view.hands.setOnClickListener {
+            if (continuous) endMonitoring(activity) else monitor(true)
         }
         view.monitor.setOnClickListener {
             if (!view.preview.isEnabled) endMonitoring(activity) else monitor()
@@ -63,6 +84,7 @@ class WakePanel(private val activity: AssistantActivity, ui: AssistantBinding) {
     }
 
     private fun busy(value: Boolean) {
+        view.hands.isEnabled = !value
         view.monitor.isEnabled = !value
         view.phrase.isEnabled = !value
         view.reset.isEnabled = !value
@@ -80,9 +102,17 @@ class WakePanel(private val activity: AssistantActivity, ui: AssistantBinding) {
 
     fun close() = scope.cancel()
 
-    private fun monitor() {
-        val saved = prefs.getString("phrase", null)
-        val shown = view.phrase.text.toString()
+    private fun monitor(hands: Boolean = false) {
+        if (hands && OrionAssistantService.active == null) {
+            view.feedback.setText(R.string.hands_role)
+            return
+        }
+        if (hands && activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            activity.requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 40)
+            return
+        }
+        val saved = if (hands) "commands" else prefs.getString("phrase", null)
+        val shown = if (hands) "commands" else view.phrase.text.toString()
         if (saved == null || saved != shown) {
             view.feedback.setText(R.string.monitor_preview)
             return
@@ -96,12 +126,14 @@ class WakePanel(private val activity: AssistantActivity, ui: AssistantBinding) {
         }
         val token = WakeService.gate.request(saved, shown, activity.hasWindowFocus(),
             WakeService.allowed(activity)) ?: return
+        WakeService.continuous = hands
         WakeService.status.value = R.string.wake_loading
         runCatching {
             activity.startForegroundService(Intent(activity, WakeService::class.java)
                 .putExtra(WakeService.TOKEN, token)) ?: error("Service unavailable")
         }.onFailure {
             WakeService.gate.cancel()
+            WakeService.clearCommands()
             WakeService.status.value = R.string.wake_failed
         }
     }

@@ -29,7 +29,7 @@ object WakeDetector {
                     WakeEngine(context).use { engine ->
                         currentCoroutineContext().ensureActive()
                         engine.stream(phrase)?.use { trial ->
-                            capture(context, trial, ready)
+                            capture(context, ready, accept = trial::accept)
                         } ?: Detection.INVALID
                     }
                 } catch (cancel: CancellationException) {
@@ -42,8 +42,29 @@ object WakeDetector {
             }
         }
 
+    suspend fun commands(context: Context, ready: () -> Unit, allowed: () -> Boolean,
+                         result: (String) -> Boolean): Detection = withContext(Dispatchers.Default) {
+        microphone.withLock {
+            try {
+                CommandDecoder(context).use { decoder ->
+                    capture(context, ready, allowed) { frame ->
+                        val text = decoder.accept(frame) ?: return@capture false
+                        withContext(Dispatchers.Main) { !allowed() || result(text) }
+                    }
+                }
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                Detection.UNAVAILABLE
+            } catch (_: LinkageError) {
+                Detection.UNAVAILABLE
+            }
+        }
+    }
+
     private suspend fun capture(
-        context: Context, trial: WakeEngine.Trial, ready: () -> Unit
+        context: Context, ready: () -> Unit, allowed: () -> Boolean = { true },
+        accept: suspend (FloatArray) -> Boolean
     ): Detection {
         val manager = context.getSystemService(AudioManager::class.java) ?: return Detection.UNAVAILABLE
         if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED ||
@@ -53,17 +74,18 @@ object WakeDetector {
         val minimum = AudioRecord.getMinBufferSize(RATE, channel, format)
         if (minimum <= 0) return Detection.UNAVAILABLE
         val pcm = ShortArray(1600)
-        val samples = FloatArray(pcm.size)
+        val samples = AudioFrame()
         val recorder = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE,
             channel, format, maxOf(6400, minimum))
         try {
             currentCoroutineContext().ensureActive()
+            if (!allowed()) return Detection.UNAVAILABLE
             recorder.startRecording()
             if (recorder.recordingState != AudioRecord.RECORDSTATE_RECORDING) return Detection.UNAVAILABLE
             withContext(Dispatchers.Main) { ready() }
             while (true) {
                 currentCoroutineContext().ensureActive()
-                if (manager.mode != AudioManager.MODE_NORMAL || manager.isMicrophoneMute ||
+                if (!allowed() || manager.mode != AudioManager.MODE_NORMAL || manager.isMicrophoneMute ||
                     recorder.activeRecordingConfiguration?.isClientSilenced == true) return Detection.UNAVAILABLE
                 // A blocking read may hang across OEM microphone interruptions.
                 val count = recorder.read(pcm, 0, pcm.size, AudioRecord.READ_NON_BLOCKING)
@@ -73,18 +95,16 @@ object WakeDetector {
                     continue
                 }
                 currentCoroutineContext().ensureActive()
-                for (i in 0 until count) samples[i] = pcm[i] / 32768f
-                val frame = if (count == samples.size) samples else samples.copyOf(count)
                 try {
-                    if (trial.accept(frame)) return Detection.MATCH
+                    if (accept(samples.convert(pcm, count))) return Detection.MATCH
                 } finally {
-                    frame.fill(0f)
+                    samples.clear()
+                    pcm.fill(0, 0, count)
                 }
-                pcm.fill(0)
             }
         } finally {
             pcm.fill(0)
-            samples.fill(0f)
+            samples.clear()
             recorder.release()
         }
     }

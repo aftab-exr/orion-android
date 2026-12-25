@@ -1,6 +1,9 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content"
     android:orientation="vertical">
+    <TextView style="@style/Body" android:text="@string/hands_help" />
+    <Button android:id="@+id/hands" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/hands_start" android:textAllCaps="false" android:minHeight="52dp" />
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
         android:textSize="16sp" android:text="@string/wake_help" />
     <TextView android:id="@+id/selected" android:layout_width="match_parent"

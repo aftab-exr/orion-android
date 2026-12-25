@@ -167,7 +167,7 @@ class MainActivity : OrionActivity() {
         WakePanel.endMonitoring(this)
         clearSession()
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-            voice.listen(language)
+            listenCommand()
         } else if (requested && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
             voiceStatus(Phase.ERROR, R.string.voice_denied)
         } else {
@@ -198,14 +198,38 @@ class MainActivity : OrionActivity() {
         if (results.firstOrNull() != PackageManager.PERMISSION_GRANTED) {
             voiceStatus(Phase.ERROR, R.string.voice_denied)
         } else if (resumed) {
-            voice.listen(language)
+            listenCommand()
         } else {
             // A dialog can pause the Activity. Require a fresh tap after returning.
             voiceStatus(Phase.IDLE, 0)
         }
     }
 
+    private var localJob: kotlinx.coroutines.Job? = null
+
+    private fun listenCommand() {
+        if (language != Language.ENGLISH || !WakePanel.localEnglish) return voice.listen(language)
+        voiceStatus(Phase.CHECKING, R.string.checking)
+        localJob = scope.launch {
+            val result = kotlinx.coroutines.withTimeoutOrNull(12_000) {
+                WakePanel.once(applicationContext) { voiceStatus(Phase.LISTENING, R.string.listening) }
+            }
+            localJob = null
+            if (!resumed || !hasWindowFocus()) return@launch voiceStatus(Phase.IDLE, 0)
+            when {
+                result == null -> voiceStatus(Phase.ERROR, R.string.voice_timeout)
+                result.isEmpty() -> voice.listen(language)
+                else -> {
+                    voiceStatus(Phase.IDLE, 0)
+                    session.submit(result, language)
+                }
+            }
+        }
+    }
+
     private fun stopVoice() {
+        localJob?.cancel()
+        localJob = null
         voice.stop()
         voiceStatus(Phase.IDLE, 0)
     }
@@ -298,7 +322,7 @@ class MainActivity : OrionActivity() {
                 State.Error.ZERO -> R.string.zero
             })
         }
-        if (state is State.Answer && ui.spoken.isChecked && resumed) {
+        if (state is State.Answer && ui.spoken.isChecked && resumed && !WakePanel.continuous) {
             voice.speak(state.text, language)
         }
         scheduleExpiry()
@@ -419,7 +443,21 @@ class MainActivity : OrionActivity() {
             ui.quickHelp.setText(if (QuickAccess.show(this)) R.string.quick_help else R.string.quick_blocked)
         }
         if (ui.panel.visibility == View.VISIBLE) refreshAccess()
-        WakePanel.endMonitoring(this)
+        if (!WakePanel.continuous) WakePanel.endMonitoring(this)
+        acceptSpeech()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) acceptSpeech()
+    }
+
+    private fun acceptSpeech() {
+        if (!resumed || !hasWindowFocus()) return
+        WakePanel.take(this)?.let {
+            clearSession()
+            session.submit(it, Language.ENGLISH)
+        }
     }
 
     override fun onPause() {

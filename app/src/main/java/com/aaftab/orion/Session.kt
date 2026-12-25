@@ -40,7 +40,8 @@ interface Device {
 }
 
 private val aliases = mapOf("यूट्यूब" to "youtube", "یوٹیوب" to "youtube",
-    "फ्री फायर" to "free fire", "فری فائر" to "free fire", "yt" to "youtube")
+    "फ्री फायर" to "free fire", "فری فائر" to "free fire", "yt" to "youtube",
+    "you tube" to "youtube", "freefire" to "free fire", "freefire max" to "free fire max")
 
 class Session(
     private val device: Device,
@@ -143,14 +144,15 @@ class Session(
         if (!device.unlocked()) return State.Error.LOCKED
         val apps = device.apps().distinct()
         if (id != generation) return State.Idle
-        val exact = apps.filter { normalize(it.label) == name }
-        if (exact.size == 1) return perform { device.launch(exact.single()) }
         val query = aliases[name] ?: name
+        val exact = apps.filter { normalize(it.label) == query }
+        if (exact.size == 1) return perform { device.launch(exact.single()) }
+        if (exact.isEmpty() && query == "free fire") {
+            val max = apps.singleOrNull { normalize(it.label) == "free fire max" }
+            if (max != null) return perform { device.launch(max) }
+        }
         val choices = exact.ifEmpty {
-            apps.filter {
-                val label = normalize(it.label)
-                label == query || (query.length >= 3 && label.contains(query))
-            }
+            apps.filter { query.length >= 3 && normalize(it.label).contains(query) }
         }
         return if (choices.isEmpty()) State.Error.MISSING else State.Choose(choices)
     }

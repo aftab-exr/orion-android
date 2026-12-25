@@ -21,7 +21,7 @@ Stop, editing, timeout or leaving the activity cancels audio. Dismissal,
 pause and inactivity clear input and answers. No session text goes to logs.
 The debug capability check logs capability metadata, never speech content.
 
-Android's on-device recognition service processes microphone input. Optional
+In standard builds Android's on-device recognition service processes microphone input. Optional
 speech playback sends only the local answer to the default TTS service after
 checking for an installed voice that reports no network requirement. These
 external services can be proprietary, run separately and have their own
@@ -91,3 +91,14 @@ Stop. Orion does not put a phrase, transcript or command in notifications.
 The detector keeps processing temporary audio while opted in, including when
 the screen is off if the OS permits. Detection ends the session and posts
 a temporary tap-to-open notification. Orion never restarts monitoring at boot.
+
+
+### Experimental English commands
+
+The ARM64 debug build processes English speech locally with sherpa-onnx.
+Speak can fall back to Android's on-device service. Hands-free requires
+selecting Orion and starting a visible microphone session. Nearby speech
+can trigger apps without a wake phrase. Lock pauses capture and clears any
+pending command. A recognized command waits in memory for up to five
+seconds for the unlocked assistant screen. Stop ends the session. There is
+no saved audio or transcript and no microphone startup at boot.

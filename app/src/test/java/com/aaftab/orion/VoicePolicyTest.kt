@@ -9,11 +9,13 @@ class VoicePolicyTest {
         assertEquals("ur-IN", Language.URDU.installed(listOf("ur-PK", "ur-IN")))
     }
 
-    @Test fun fallbackStaysWithinApprovedLocales() {
+    @Test fun fallbackStaysWithinSelectedLanguage() {
         assertEquals("en-US", Language.ENGLISH.installed(listOf("en-US")))
         assertEquals("ur-PK", Language.URDU.installed(listOf("ur-PK")))
         assertNull(Language.HINDI.installed(listOf("en-IN")))
-        assertNull(Language.ENGLISH.installed(listOf("en-GB")))
+        assertEquals("en-GB", Language.ENGLISH.installed(listOf("en-GB")))
+        assertEquals("en", Language.ENGLISH.installed(listOf("en")))
+        assertNull(Language.URDU.installed(listOf("ar-SA")))
         assertNull(Language.URDU.installed(emptyList()))
     }
 

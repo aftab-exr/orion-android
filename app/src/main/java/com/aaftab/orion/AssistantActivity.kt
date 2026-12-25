@@ -55,8 +55,19 @@ class AssistantActivity : OrionActivity() {
 }
 
 class OrionAssistantService : VoiceInteractionService() {
+    companion object {
+        var active: OrionAssistantService? = null
+            private set
+    }
+
+    override fun onShutdown() {
+        if (active === this) active = null
+        super.onShutdown()
+    }
+
     override fun onReady() {
         super.onReady()
+        active = this
         setDisabledShowContext(VoiceInteractionSession.SHOW_WITH_ASSIST or
             VoiceInteractionSession.SHOW_WITH_SCREENSHOT)
     }

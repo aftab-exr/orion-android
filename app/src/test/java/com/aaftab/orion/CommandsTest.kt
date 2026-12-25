@@ -119,9 +119,29 @@ class SessionTest {
         assertEquals(listOf(other), actions)
     }
 
-    @Test fun aliasNeedsChoice() {
+    @Test fun knownAliasLaunches() {
         visible = listOf(maps.copy(label = "YouTube"))
-        assertTrue(runCommand("यूट्यूब खोलो") is State.Choose)
+        assertEquals(State.Idle, runCommand("यूट्यूब खोलो"))
+        assertEquals(State.Idle, runCommand("open you tube"))
+        assertEquals(2, actions.size)
+    }
+
+    @Test fun freeFirePrefersExactThenMax() {
+        val game = App("Free Fire", "game", "Main")
+        val max = App("Free Fire MAX", "max", "Main")
+        visible = listOf(max, game.copy(label = "Free Fire Guide"))
+        assertEquals(State.Idle, runCommand("open free fire"))
+        visible = visible + game
+        assertEquals(State.Idle, runCommand("open free fire"))
+        assertEquals(listOf(max, game), actions)
+    }
+
+    @Test fun shortFragmentsAndAmbiguityDoNotLaunch() {
+        visible = listOf(maps.copy(label = "Google Drive"), other.copy(label = "Google Photos"))
+        assertTrue(runCommand("Open Google") is State.Choose)
+        assertTrue(actions.isEmpty())
+        visible = listOf(maps.copy(label = "Free Fire Guide"))
+        assertTrue(runCommand("Open Free Fire") is State.Choose)
         assertTrue(actions.isEmpty())
     }
 

@@ -1,5 +1,5 @@
 <resources>
-    <string name="wake_title">Experimental wake preview</string>
+    <string name="wake_title">Experimental English voice controls</string>
     <string name="wake_help">Use one to three English words. Allow microphone access and tap Preview again if prompted. Preview listens for up to 12 seconds. Detection saves the phrase on this phone.</string>
     <string name="wake_hint">Wake phrase</string>
     <string name="wake_active">Selected phrase: %1$s</string>
@@ -20,4 +20,9 @@
     <string name="monitor_channel">Wake monitoring</string>
     <string name="monitor_preview">Preview and save a phrase first.</string>
     <string name="wake_notice">Experimental software · sherpa-onnx and GigaSpeech Zipformer weights (Apache 2.0), ONNX Runtime (MIT)</string>
+    <string name="hands_start">Start hands-free</string>
+    <string name="hands_live">Listening for English commands</string>
+    <string name="hands_paused">Paused until unlock</string>
+    <string name="hands_role">Choose Orion as your assistant first, then tap Start again.</string>
+    <string name="hands_help">Choose Orion as assistant. Start once, then press Home. While unlocked, nearby speech can open apps without a wake word. Calls need review. Tap Stop in the notification. Restart after reboot.</string>
 </resources>

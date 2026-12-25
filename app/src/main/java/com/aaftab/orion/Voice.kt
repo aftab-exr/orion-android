@@ -93,7 +93,8 @@ class Voice(
 
     private fun checkLanguage(id: Int, service: SpeechRecognizer, language: Language, index: Int) {
         if (!gate.active(id)) return
-        val tag = language.tags.getOrNull(index) ?: return finish(id, R.string.voice_missing)
+        // Capability lists are advisory. Only try the strictly on-device recognizer.
+        val tag = language.tags.getOrNull(index) ?: return service.startListening(request(language.tags.first()))
         val intent = request(tag)
         if (Build.VERSION.SDK_INT < 33) {
             service.startListening(intent)
@@ -111,8 +112,7 @@ class Voice(
             override fun onError(error: Int) {
                 attempt(id, R.string.voice_missing) {
                     // Some local engines cannot report support. Never use a generic recognizer.
-                    if (error == SpeechRecognizer.ERROR_CANNOT_CHECK_SUPPORT) service.startListening(intent)
-                    else checkLanguage(id, service, language, index + 1)
+                    service.startListening(intent)
                 }
             }
         })
