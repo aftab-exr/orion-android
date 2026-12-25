@@ -1,0 +1,9 @@
+<resources>
+    <string name="assistant">Assistant</string>
+    <string name="assist_help">Choose Orion in Android to open it with your assistant gesture. Unlock first. Tap Speak or type a command. You can change the default assistant in Android settings.</string>
+    <string name="choose_assistant">Choose assistant</string>
+    <string name="assist_active">Orion is the active voice assistant.</string>
+    <string name="assist_inactive">Orion is not the active voice assistant.</string>
+    <string name="assist_unavailable">Assistant selection unavailable. Open Orion from the launcher.</string>
+    <string name="wake_unavailable">Wake phrase unavailable in this build. Use Speak for voice input.</string>
+</resources>

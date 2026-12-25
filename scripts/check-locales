@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""Check translated resource sets and format placeholders without an emulator."""
+from pathlib import Path
+from xml.etree import ElementTree
+import re
+
+root = Path(__file__).resolve().parents[1] / "app/src"
+for source in ("main", "wake"):
+    base = root / source / "res"
+
+    def strings(folder):
+        result = {}
+        for path in folder.glob("*.xml"):
+            for item in ElementTree.parse(path).getroot().findall("string"):
+                if item.get("translatable") == "false":
+                    continue
+                key = item.attrib["name"]
+                assert key not in result and item.text and item.text.strip(), (path, key)
+                result[key] = sorted(re.findall(r"%[0-9]+\$[sd]", item.text))
+        return result
+
+    expected = strings(base / "values")
+    for lang in ("hi", "ur"):
+        actual = strings(base / ("values-" + lang))
+        assert expected == actual, (lang, [key for key in expected.keys() | actual.keys()
+                                           if expected.get(key) != actual.get(key)])
+    print(source, len(expected), "Hindi and Urdu strings matched")

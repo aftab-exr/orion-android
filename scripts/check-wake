@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Check the locally assembled prototype, the unsigned release and tokenizer tests."""
+from pathlib import Path
+from xml.etree import ElementTree as Xml
+from zipfile import ZipFile
+
+build = Path(__file__).resolve().parents[1] / "app/build"
+apk = build / "outputs/apk"
+expected = {"assets/wake/" + s for s in ("encoder.onnx", "decoder.onnx", "joiner.onnx",
+                                       "tokens.txt", "scores.txt", "base.txt")}
+expected.add("lib/arm64-v8a/libsherpa-onnx-jni.so")
+for path, prototype in [(apk / "debug/app-debug.apk", True),
+                        (apk / "release/app-release-unsigned.apk", False)]:
+    with ZipFile(path) as package:
+        found = {p for p in package.namelist() if p.startswith(("lib/", "assets/"))}
+        assert found == (expected if prototype else set()), (path.name, found)
+        assert not any(p.endswith((".wav", ".pcm")) for p in package.namelist())
+        print(path.name, path.stat().st_size, "bytes")
+        assert path.stat().st_size < 52428800
+tests = build / "test-results/testDebugUnitTest"
+model = Xml.parse(tests / "TEST-com.aaftab.orion.ModelTest.xml").getroot()
+assert model.get("tests") == "1" and all(model.get(k) == "0" for k in ("errors", "skipped", "failures"))
+print("Model fixture and packaging checks passed")
+
+namespace = "{http://schemas.android.com/apk/res/android}"
+for variant, enabled in (("debug", True), ("release", False)):
+    directory = build / "intermediates/merged_manifests" / variant
+    manifest = Xml.parse(next(directory.glob("*/AndroidManifest.xml")))
+    permissions = {element.get(namespace + "name") for element in manifest.findall("uses-permission")}
+    assert "android.permission.RECORD_AUDIO" in permissions
+    for permission in ("FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MICROPHONE"):
+        assert ("android.permission." + permission in permissions) == enabled, permission
+    assert "android.permission.RECEIVE_BOOT_COMPLETED" in permissions
+    assert "android.permission.POST_NOTIFICATIONS" in permissions
+    services = [s for s in manifest.findall("application/service")
+                if s.get(namespace + "name") == "com.aaftab.orion.WakeService"]
+    assert len(services) == int(enabled)
+    if enabled:
+        assert services[0].get(namespace + "exported") == "false"
+        assert services[0].get(namespace + "foregroundServiceType") == "microphone"
+        assert services[0].get(namespace + "stopWithTask") == "true"
+print("Wake service isolation passed")

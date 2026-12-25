@@ -1,0 +1,8 @@
+Orion
+Copyright 2026 Aaftab
+
+Orion is licensed under the Apache License, Version 2.0.
+Kotlin and kotlinx.coroutines are provided by JetBrains and contributors
+under Apache-2.0. AndroidX View Binding is provided by the Android Open
+Source Project under Apache-2.0. The Gradle wrapper is distributed under
+Apache-2.0. OS speech providers and their voice data are external to Orion.

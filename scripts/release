@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Validate a local unsigned APK. Never sign, publish or deploy.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [[ -d .tools/jdk ]]; then export JAVA_HOME="$PWD/.tools/jdk"; fi
+./gradlew --offline --configuration-cache :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
+apk=app/build/outputs/apk/release/app-release-unsigned.apk
+bytes=$(stat -c%s "$apk")
+echo "Unsigned APK size = $bytes bytes"
+if ((bytes >= 52428800)); then
+    echo "Release exceeds the size budget." >&2
+    exit 1
+fi
+sha256sum "$apk"

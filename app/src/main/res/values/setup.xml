@@ -1,0 +1,23 @@
+<resources>
+    <string name="preferences">Settings</string>
+    <string name="welcome">Welcome to Orion</string>
+    <string name="intro">Type a command to get started. Try Speak when you’re ready to allow microphone access. Offline speech needs a supported language pack. Orion keeps no command history.</string>
+    <string name="done">Done</string>
+    <string name="begin">Continue</string>
+    <string name="manage">Manage app permissions</string>
+    <string name="check_voice">Check offline voice support</string>
+    <string name="access_summary">Microphone · %1$s\nContacts · %2$s\nDirect calls · %3$s\nOn-device speech service · %4$s</string>
+    <string name="granted">Allowed</string>
+    <string name="not_granted">Not allowed</string>
+    <string name="call_info">Calls open the dialer by default. Direct calls require confirmation. Choose speaker or earpiece on the call screen.</string>
+    <string name="privacy_info">No history or analytics. The keyboard, speech service and external apps have their own privacy policies.</string>
+    <string name="reset_options">Reset Orion preferences</string>
+    <string name="reset_prompt">Reset language, voice, motion and wake phrase? Android permissions and assistant selection stay unchanged.</string>
+    <string name="about">Orion 0.1.2 · Apache 2.0\nKotlin, coroutines and AndroidX · Apache 2.0</string>
+    <string name="online_info">Web search shares the reviewed topic with another app. Direct lookup sends it to Wikimedia only after confirmation.</string>
+    <string name="search_info">Web search shares the reviewed topic with another app.</string>
+    <string name="quick_access">Quick access after restart</string>
+    <string name="quick_help">Keep an Orion shortcut in notifications. It returns after you restart and unlock your phone. The microphone stays off until you start it.</string>
+    <string name="quick_open">Tap to open Orion</string>
+    <string name="quick_blocked">Allow notifications in Android settings, then try again.</string>
+</resources>

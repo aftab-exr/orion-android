@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Run after permission for the debug update. No permission grants or device changes beyond the APK.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [[ -d .tools/jdk ]]; then export JAVA_HOME="$PWD/.tools/jdk"; fi
+devices=$(adb devices -l)
+mapfile -t matches < <(awk '$2=="device" && / usb:/ && / model:RMX3392 / {print $1}' <<< "$devices")
+if (( ${#matches[@]} != 1 )); then
+    echo "Connect and authorize exactly one Realme RMX3392 over USB." >&2
+    exit 1
+fi
+serial=${matches[0]}
+args=()
+if [[ ${1:-} == --wake ]]; then
+    args+=(-PorionWake=true)
+    shift
+fi
+if (( $# )); then echo "Usage: scripts/reload [--wake]" >&2; exit 2; fi
+./gradlew --offline --configuration-cache "${args[@]}" :app:assembleDebug
+if (( ${#args[@]} )); then scripts/check-wake; fi
+adb -s "$serial" install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s "$serial" shell am start -W -n com.aaftab.orion/.MainActivity

@@ -1,0 +1,25 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textSize="16sp" android:text="@string/wake_help" />
+    <TextView android:id="@+id/selected" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textSize="18sp" android:layout_marginTop="12dp"
+        android:saveEnabled="false" />
+    <EditText android:id="@+id/phrase" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:hint="@string/wake_hint"
+        android:importantForAutofill="no" android:imeOptions="flagNoPersonalizedLearning|actionDone"
+        android:inputType="text|textNoSuggestions" android:minHeight="52dp" android:saveEnabled="false" />
+    <TextView android:id="@+id/feedback" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textSize="16sp" android:saveEnabled="false"
+        android:accessibilityLiveRegion="polite" />
+    <Button android:id="@+id/preview" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/wake_preview" android:textAllCaps="false" android:minHeight="52dp" />
+    <Button android:id="@+id/reset" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/wake_reset" android:textAllCaps="false" android:minHeight="52dp" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textSize="16sp" android:layout_marginTop="20dp" android:text="@string/monitor_help" />
+    <Button android:id="@+id/monitor" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/monitor_start" android:textAllCaps="false" android:minHeight="52dp" />
+    <TextView style="@style/Body" android:text="@string/wake_notice" />
+</LinearLayout>

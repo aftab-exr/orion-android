@@ -1,0 +1,23 @@
+<resources>
+    <string name="wake_title">Experimental wake preview</string>
+    <string name="wake_help">Use one to three English words. Allow microphone access and tap Preview again if prompted. Preview listens for up to 12 seconds. Detection saves the phrase on this phone.</string>
+    <string name="wake_hint">Wake phrase</string>
+    <string name="wake_active">Selected phrase: %1$s</string>
+    <string name="wake_preview">Preview and save</string>
+    <string name="wake_reset">Reset to Orion</string>
+    <string name="wake_invalid">Use a distinct English phrase with at least five letters.</string>
+    <string name="wake_loading">Loading local detector…</string>
+    <string name="wake_say">Listening. Say “%1$s”.</string>
+    <string name="wake_success">Detected and saved.</string>
+    <string name="wake_timeout">No match. Selection unchanged.</string>
+    <string name="wake_failed">Detector unavailable or interrupted. Check microphone access.</string>
+    <string name="monitor_help">After a successful preview, start listening and press Home. The microphone stays on until a match, Stop or interruption. Detection sends a notification. Returning to the command screen stops monitoring.</string>
+    <string name="monitor_start">Start wake monitoring</string>
+    <string name="monitor_stop">Stop wake monitoring</string>
+    <string name="monitor_running">Listening for the wake phrase</string>
+    <string name="monitor_detected">Wake phrase detected. Tap to open Orion.</string>
+    <string name="monitor_permission">Enable microphone and notifications, then tap Start again.</string>
+    <string name="monitor_channel">Wake monitoring</string>
+    <string name="monitor_preview">Preview and save a phrase first.</string>
+    <string name="wake_notice">Experimental software · sherpa-onnx and GigaSpeech Zipformer weights (Apache 2.0), ONNX Runtime (MIT)</string>
+</resources>

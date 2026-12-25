@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Run the standard checks first so test outputs correspond to the prototype last.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [[ -d .tools/jdk ]]; then export JAVA_HOME="$PWD/.tools/jdk"; fi
+scripts/prepare-wake
+./gradlew --offline --configuration-cache :app:assembleDebug
+scripts/release
+scripts/check-assistant
+./gradlew --offline --configuration-cache -PorionWake=true :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+scripts/check-wake

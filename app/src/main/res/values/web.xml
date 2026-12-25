@@ -1,0 +1,12 @@
+<resources>
+    <string name="direct_lookup">Allow Wikipedia lookup (experimental)</string>
+    <string name="lookup_wiki">Look up on %1$s.wikipedia.org</string>
+    <string name="search_web">Search the web</string>
+    <string name="disclose_wiki">“%1$s”\n\nEnable Wikipedia lookup in Settings, then confirm to send this topic to Wikimedia. Web search shares it with your search app or browser. They may keep history.</string>
+    <string name="disclose_search">Search for “%1$s”? Your search app or browser may keep history. If web search is unavailable, Wikipedia search opens instead.</string>
+    <string name="fetching">Checking Wikipedia… Tap Clear to cancel.</string>
+    <string name="unverified">I couldn\'t verify an answer. Search in your browser?\n\n“%1$s” may be saved by your search provider.</string>
+    <string name="view_page">Open Wikipedia article · %1$s</string>
+    <string name="attributed">%1$s\n\nExcerpt from Wikipedia contributors · CC BY-SA 4.0\nhttps://creativecommons.org/licenses/by-sa/4.0/</string>
+    <string name="allow_once">Enable Wikipedia lookup</string>
+</resources>

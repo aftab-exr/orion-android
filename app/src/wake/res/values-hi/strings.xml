@@ -1,0 +1,23 @@
+<resources>
+  <string name="wake_title">आवाज़ से जगाने का परीक्षण</string>
+  <string name="wake_help">अंग्रेज़ी के एक से तीन शब्द चुनें। माइक्रोफ़ोन की अनुमति के बाद फिर परीक्षण दबाएँ। 12 सेकंड तक सुनेंगे। पहचान होने पर वाक्य फ़ोन पर सहेजा जाएगा।</string>
+  <string name="wake_hint">जगाने का वाक्य</string>
+  <string name="wake_active">चुना हुआ वाक्य · %1$s</string>
+  <string name="wake_preview">परीक्षण करें और सहेजें</string>
+  <string name="wake_reset">फिर से Orion चुनें</string>
+  <string name="wake_invalid">कम से कम पाँच अक्षरों का अलग अंग्रेज़ी वाक्य चुनें।</string>
+  <string name="wake_loading">फ़ोन पर पहचान शुरू हो रही है…</string>
+  <string name="wake_say">सुन रहे हैं। “%1$s” बोलें।</string>
+  <string name="wake_success">पहचान हुई और सहेजा गया।</string>
+  <string name="wake_timeout">मेल नहीं मिला। चयन नहीं बदला।</string>
+  <string name="wake_failed">पहचान उपलब्ध नहीं या रुक गई। माइक्रोफ़ोन की अनुमति जाँचें।</string>
+  <string name="monitor_help">सफल परीक्षण के बाद सुनना शुरू करें और होम दबाएँ। पहचान, रोकने या रुकावट तक माइक्रोफ़ोन चालू रहेगा। पहचान पर सूचना मिलेगी। कमांड स्क्रीन पर लौटने से सुनना बंद होता है।</string>
+  <string name="monitor_start">जगाने का वाक्य सुनना शुरू करें</string>
+  <string name="monitor_stop">सुनना बंद करें</string>
+  <string name="monitor_running">जगाने का वाक्य सुन रहे हैं</string>
+  <string name="monitor_detected">वाक्य पहचाना गया। Orion खोलने के लिए टैप करें।</string>
+  <string name="monitor_permission">माइक्रोफ़ोन और सूचनाओं की अनुमति दें, फिर से शुरू करें।</string>
+  <string name="monitor_channel">जगाने का वाक्य सुनना</string>
+  <string name="monitor_preview">पहले परीक्षण करें और वाक्य सहेजें।</string>
+  <string name="wake_notice">प्रयोगात्मक · sherpa-onnx और GigaSpeech Zipformer मॉडल (Apache 2.0), ONNX Runtime (MIT)</string>
+</resources>

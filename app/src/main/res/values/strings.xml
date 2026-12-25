@@ -1,0 +1,71 @@
+<resources>
+    <string name="app_name" translatable="false">Orion</string>
+    <string name="probe">Orion · Device check\n\nOn-device recognition service\n%1$s\n\nReported offline voice locales\n%2$s</string>
+    <string name="available">Available</string>
+    <string name="missing">None reported</string>
+    <string name="checking">Checking…</string>
+    <string name="failed">Check unavailable</string>
+    <string name="ready">Ready</string>
+    <string name="thinking">Finding apps…</string>
+    <string name="example">Try “Battery” or “25 + 17”.</string>
+    <string name="hint">Type a command</string>
+    <string name="run">Run</string>
+    <string name="clear">Clear</string>
+    <string name="choose">Which app?</string>
+    <string name="choice" translatable="false">%1$s\n%2$s</string>
+    <string name="unknown">Try a time, date, battery, math, app or settings command.</string>
+    <string name="missing_app">No matching app is visible. Check the app name.</string>
+    <string name="name">Which app should I open?</string>
+    <string name="locked">Unlock your phone and try again.</string>
+    <string name="math">Check the calculation. Use numbers and + − × ÷ in up to 96 characters.</string>
+    <string name="zero">Cannot divide by zero.</string>
+    <string name="unavailable">This action is unavailable. Try again.</string>
+    <string name="wifi">Wi-Fi</string>
+    <string name="bluetooth">Bluetooth</string>
+    <string name="airplane">Airplane mode</string>
+    <string name="enable">Turn on %1$s in Settings.</string>
+    <string name="disable">Turn off %1$s in Settings.</string>
+    <string name="settings">Open settings</string>
+    <string name="mic">Speak</string>
+    <string name="stop">Stop</string>
+    <string name="spoken">Read answers aloud</string>
+    <string name="motion">Reduce motion</string>
+    <string name="language">Language</string>
+    <string-array name="languages" translatable="false">
+        <item>English</item><item>हिन्दी</item><item>اردو</item><item>Hinglish</item>
+    </string-array>
+    <string name="voice_info">Speak uses the on-device recognizer. Language availability depends on installed packs.</string>
+    <string name="listening">Listening…</string>
+    <string name="processing">Thinking…</string>
+    <string name="speaking">Speaking…</string>
+    <string name="checking_voice">Checking offline voice…</string>
+    <string name="voice_missing">Offline recognition unavailable. Try another language or type a command.</string>
+    <string name="voice_denied">Microphone access is off. Type a command or allow access in Android settings.</string>
+    <string name="mic_busy">Microphone unavailable. Try again later or type a command.</string>
+    <string name="no_speech">No speech recognized. Try again or type.</string>
+    <string name="voice_timeout">Voice session timed out. Try again.</string>
+    <string name="tts_missing">Offline playback unavailable for this language.</string>
+    <string name="audio_interrupted">Playback interrupted.</string>
+    <string name="looking_up">Checking call details…</string>
+    <string name="call_target">Who should I call? Enter a contact name or phone number.</string>
+    <string name="invalid_number">Enter a phone number without extensions or service codes.</string>
+    <string name="no_contact">No usable match. Try another name or enter a number.</string>
+    <string name="narrow_search">Too many matches. Enter a more specific name.</string>
+    <string name="contacts_access">Allow contact search to find a saved number, or type Call followed by a number.</string>
+    <string name="allow_contacts">Allow contact search</string>
+    <string name="select_number">Which number?</string>
+    <string name="review_call">Review number</string>
+    <string name="confirm_call">Confirm direct call</string>
+    <string name="dial">Open dialer</string>
+    <string name="direct">Review direct call</string>
+    <string name="enable_direct">Allow direct calls</string>
+    <string name="call_now">Call now</string>
+    <string name="cancel_call">Cancel</string>
+    <string name="speaker">Select Speaker in the system call controls.</string>
+    <string name="earpiece">Select Phone in the system call controls.</string>
+    <string name="manual_route">Choose audio in the system call controls.</string>
+    <string name="direct_failed">Direct call unavailable. Use the dialer.</string>
+    <string name="access_granted">Access granted. Enter the call request again to review it.</string>
+    <string name="contacts_denied">Contacts unavailable. Type Call followed by a number.</string>
+    <string name="calls_denied">Direct calls unavailable. Enter the request again and use Open dialer.</string>
+</resources>

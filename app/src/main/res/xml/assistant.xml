@@ -1,0 +1,8 @@
+<!-- API 31+ requires the recognitionService attribute but ignores its value.
+     Orion uses the OS on-device recognizer only after an explicit user action. -->
+<voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:sessionService="com.aaftab.orion.OrionSessionService"
+    android:recognitionService="android.speech.RecognitionService"
+    android:supportsAssist="true"
+    android:supportsLaunchVoiceAssistFromKeyguard="false"
+    android:supportsLocalInteraction="false" />

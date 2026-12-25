@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""Generate deterministic English test speech using local tools. No recording or network."""
+from itertools import product
+from pathlib import Path
+import subprocess
+
+target = Path(__file__).resolve().parents[1] / ".tools/wake-fixtures/synthetic"
+target.mkdir(parents=True, exist_ok=True)
+negative = ["what time is it", "tell me the date", "the sky is clear", "call the office",
+            "reading a book", "another ordinary day", "early tomorrow", "my new phone",
+            "a red balloon", "under the stairs"]
+for idx, (voice, speed, pitch) in enumerate(product(["en-us", "en-gb", "en-gb-scotland"], [135, 150, 165, 180, 195], [40, 65])):
+    for sample, phrase in enumerate(["Orion", "Blue Planet", negative[idx % len(negative)]]):
+        wav = subprocess.check_output(["espeak-ng", "--stdout", "-v", voice,
+                                       "-s", str(speed), "-p", str(pitch), phrase])
+        pcm = subprocess.run(["ffmpeg", "-loglevel", "error", "-threads", "1", "-i", "pipe:0",
+                              "-ac", "1", "-ar", "16000", "-f", "s16le", "pipe:1"],
+                             input=wav, capture_output=True, check=True).stdout
+        if not (6400 < len(pcm) < 160000 and len(pcm) % 2 == 0):
+            raise ValueError("Invalid synthesized duration or sample width")
+        (target / f"{sample}-{idx}.pcm").write_bytes(pcm)
+print("Generated 90 synthetic mono 16 kHz fixtures for the test APK only")

@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Prepare only the ARM64 debug candidate. Run with --download to populate a cold cache."""
+import hashlib
+import io
+from pathlib import Path
+import struct
+import sys
+import tarfile
+from urllib.request import urlopen
+from zipfile import ZipFile
+
+cache = Path(__file__).resolve().parents[1] / ".tools/kws"
+assets = cache / "assets/wake"
+assets.mkdir(parents=True, exist_ok=True)
+base = "https://github.com/k2-fsa/sherpa-onnx/releases/download/"
+model = "sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01"
+
+
+def verified(name, path, digest):
+    local = cache / name
+    if not local.exists() and "--download" in sys.argv:
+        with urlopen(base + path, timeout=90) as stream:
+            data = stream.read(64 * 1024 * 1024)
+        if hashlib.sha256(data).hexdigest() != digest:
+            sys.exit(f"Download checksum mismatch for {name}")
+        local.write_bytes(data)
+    if not local.exists() or hashlib.sha256(local.read_bytes()).hexdigest() != digest:
+        sys.exit(f"Missing or incorrect {name}. Check the cache or use --download.")
+    return local
+
+
+archive = verified("en.tar.bz2", f"kws-models/{model}.tar.bz2",
+                   "f170013b4716e41b62b9bfd809687c207cef798ef9bc6534d524e17af9b6561a")
+runtime = verified("kws.aar", "v2.0.4/sherpa-onnx-static-link-onnxruntime-2.0.4.aar",
+                   "0a8a733aeec4da28f0a22375606ee1c7d8b9c7125babd707a9a0d4e3a3975087")
+
+with ZipFile(runtime) as source, ZipFile(cache / "arm64.aar", "w") as target:
+    for file in source.infolist():
+        if file.filename.startswith("jni/") and not file.filename.startswith("jni/arm64-v8a/"):
+            continue
+        target.writestr(file, source.read(file))
+
+with tarfile.open(archive) as source:
+    def read(name):
+        return source.extractfile(f"{model}/{name}").read()
+
+    for part in ("encoder", "decoder", "joiner"):
+        (assets / f"{part}.onnx").write_bytes(read(f"{part}-epoch-12-avg-2-chunk-16-left-64.int8.onnx"))
+    tokens = read("tokens.txt")
+    (assets / "tokens.txt").write_bytes(tokens)
+    for name in ("keywords_raw.txt", "keywords.txt"):
+        (cache / name).write_bytes(read(name))
+    # The pinned SentencePiece file begins with short repeated ModelProto.pieces
+    # records. Match every piece against its token ID before using its score.
+    stream = io.BytesIO(read("bpe.model"))
+    vocab = []
+    for index, row in enumerate(tokens.decode().splitlines()):
+        token, number = row.rsplit(" ", 1)
+        marker, size = stream.read(2)
+        piece = stream.read(size)
+        n = piece[1]
+        if (marker != 10 or size >= 128 or piece[0] != 10 or int(number) != index
+                or piece[2:2+n].decode() != token or piece[n+2] != 21):
+            sys.exit(f"Unexpected model token at {index}")
+        if index >= 3:
+            score = struct.unpack_from("<f", piece, n+3)[0]
+            vocab.append(f"{token} {score}")
+    (assets / "scores.txt").write_text("\n".join(vocab) + "\n")
+    # Base keyword has a separate label. A custom stream accepts only its own label.
+    (assets / "base.txt").write_text("▁OR ION @default\n")
+print(f"Verified {len(vocab)} speech tokens and prepared ARM64 debug artifacts")

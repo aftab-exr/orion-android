@@ -1,0 +1,23 @@
+<resources>
+  <string name="wake_title">آواز سے جگانے کی آزمائش</string>
+  <string name="wake_help">انگریزی کے ایک سے تین الفاظ چنیں۔ مائیک کی اجازت کے بعد دوبارہ آزمائیں دبائیں۔ 12 سیکنڈ تک سنیں گے۔ شناخت ہونے پر جملہ فون پر محفوظ ہو گا۔</string>
+  <string name="wake_hint">جگانے کا جملہ</string>
+  <string name="wake_active">منتخب جملہ · %1$s</string>
+  <string name="wake_preview">آزمائیں اور محفوظ کریں</string>
+  <string name="wake_reset">دوبارہ Orion چنیں</string>
+  <string name="wake_invalid">انگریزی میں کم از کم پانچ حروف کا منفرد جملہ چنیں۔</string>
+  <string name="wake_loading">فون پر شناخت شروع ہو رہی ہے…</string>
+  <string name="wake_say">سن رہے ہیں۔ ”%1$s“ کہیں۔</string>
+  <string name="wake_success">شناخت ہوئی اور محفوظ ہو گیا۔</string>
+  <string name="wake_timeout">جملہ نہیں ملا۔ انتخاب نہیں بدلا۔</string>
+  <string name="wake_failed">شناخت دستیاب نہیں یا رک گئی۔ مائیک کی اجازت دیکھیں۔</string>
+  <string name="monitor_help">کامیاب آزمائش کے بعد سننا شروع کریں اور ہوم دبائیں۔ شناخت، روکنے یا رکاوٹ تک مائیک آن رہے گا۔ شناخت پر اطلاع ملے گی۔ کمانڈ اسکرین پر واپسی سے سننا بند ہوتا ہے۔</string>
+  <string name="monitor_start">جگانے کا جملہ سننا شروع کریں</string>
+  <string name="monitor_stop">سننا بند کریں</string>
+  <string name="monitor_running">جگانے کا جملہ سن رہے ہیں</string>
+  <string name="monitor_detected">جملہ پہچان لیا۔ Orion کھولنے کے لیے دبائیں۔</string>
+  <string name="monitor_permission">مائیک اور اطلاعات کی اجازت دیں، دوبارہ شروع کریں۔</string>
+  <string name="monitor_channel">جگانے کا جملہ سننا</string>
+  <string name="monitor_preview">پہلے جملہ آزمائیں اور محفوظ کریں۔</string>
+  <string name="wake_notice">آزمائشی · sherpa-onnx اور GigaSpeech Zipformer ماڈل (Apache 2.0)، ONNX Runtime (MIT)</string>
+</resources>

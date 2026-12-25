@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Audit assistant binding and privacy defaults in built manifests."""
+from pathlib import Path
+from xml.etree import ElementTree as Xml
+
+root = Path(__file__).resolve().parents[1] / "app"
+android = "{http://schemas.android.com/apk/res/android}"
+package = "com.aaftab.orion."
+for variant in ("debug", "release"):
+    paths = list((root / "build/intermediates/merged_manifests" / variant).glob("*/AndroidManifest.xml"))
+    assert len(paths) == 1, f"Assemble {variant} before this check"
+    doc = Xml.parse(paths[0])
+    receivers = doc.findall("application/receiver")
+    assert len(receivers) == 1
+    receiver = receivers[0]
+    assert receiver.get(android + "name") == package + "BootReceiver"
+    assert receiver.get(android + "exported") == "false"
+    assert [action.get(android + "name") for action in receiver.findall("intent-filter/action")] == [
+        "android.intent.action.BOOT_COMPLETED"]
+    services = {s.get(android + "name"): s for s in doc.findall("application/service")}
+    for name in ("OrionAssistantService", "OrionSessionService"):
+        service = services[package + name]
+        assert service.get(android + "permission") == "android.permission.BIND_VOICE_INTERACTION"
+        assert service.get(android + "exported") == "true"
+    assistant = services[package + "OrionAssistantService"]
+    assert assistant.find("intent-filter/action").get(android + "name") == "android.service.voice.VoiceInteractionService"
+    metadata = assistant.find("meta-data")
+    assert metadata.get(android + "name") == "android.voice_interaction"
+    assert metadata.get(android + "resource") == "@xml/assistant"
+    assert ("android.permission.INTERNET" in {p.get(android + "name") for p in doc.findall("uses-permission")}) == (variant == "debug")
+    assert doc.find("application").get(android + "usesCleartextTraffic") == "false"
+config = Xml.parse(root / "src/main/res/xml/assistant.xml").getroot()
+assert config.tag == "voice-interaction-service"
+assert config.get(android + "sessionService") == package + "OrionSessionService"
+assert config.get(android + "recognitionService")
+assert config.get(android + "supportsAssist") == "true"
+assert config.get(android + "supportsLaunchVoiceAssistFromKeyguard") == "false"
+print("Assistant manifest checks passed")
